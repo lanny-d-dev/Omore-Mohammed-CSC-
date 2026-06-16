@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title></title>
+</head>
+<body>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            display: flex;
+            gap: 40px;
+        }
+        .products-section, .cart-section {
+            flex: 1;
+        }
+        .product-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .cart-container {
+            border: 2px solid #333;
+            padding: 20px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed #ccc;
+            padding: 10px 0;
+        }
+        button {
+            padding: 8px 12px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+        }
+        .add-btn { background-color: #28a745; color: white; }
+        .remove-btn { background-color: #dc3545; color: white; }
+        .total-price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 20px;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="products-section">
+        <h2>Products</h2>
+        <div id="products-list"></div>
+    </div>
+
+    <div class="cart-section">
+        <h2>Your Cart</h2>
+        <div class="cart-container">
+            <div id="cart-items-list">
+                <p id="empty-cart-msg">Your cart is empty.</p>
+            </div>
+            <div class="total-price">Total: $<span id="cart-total">0.00</span></div>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, name: "Wireless Headphones", price: 59.99 },
+            { id: 2, name: "Mechanical Keyboard", price: 89.99 },
+            { id: 3, name: "Gaming Mouse", price: 45.50 },
+            { id: 4, name: "Smart Watch", price: 120.00 },
+            { id: 5, name: "Portable Speaker", price: 35.25 }
+        ];
+
+        let cart = [];
+
+        const productsListEl = document.getElementById('products-list');
+        products.forEach(product => {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.innerHTML = `
+                <div>
+                    <strong>${product.name}</strong><br>
+                    $${product.price.toFixed(2)}
+                </div>
+                <button class="add-btn" onclick="addToCart(${product.id})">Add to Cart</button>
+            `;
+            productsListEl.appendChild(card);
+        });
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const cartItem = { ...product, cartInstanceId: Date.now() + Math.random() };
+            cart.push(cartItem);
+            updateCartUI();
+        }
+
+        function removeFromCart(cartInstanceId) {
+            cart = cart.filter(item => item.cartInstanceId !== cartInstanceId);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const cartItemsListEl = document.getElementById('cart-items-list');
+            const cartTotalEl = document.getElementById('cart-total');
+            
+            cartItemsListEl.innerHTML = '';
+
+            if (cart.length === 0) {
+                cartItemsListEl.innerHTML = '<p id="empty-cart-msg">Your cart is empty.</p>';
+                cartTotalEl.innerText = '0.00';
+                return;
+            }
+
+            let runningTotal = 0;
+
+            cart.forEach(item => {
+                runningTotal += item.price;
+                const itemEl = document.createElement('div');
+                itemEl.className = 'cart-item';
+                itemEl.innerHTML = `
+                    <span>${item.name} - $${item.price.toFixed(2)}</span>
+                    <button class="remove-btn" onclick="removeFromCart(${item.cartInstanceId})">Remove</button>
+                `;
+                cartItemsListEl.appendChild(itemEl);
+            });
+
+            cartTotalEl.innerText = runningTotal.toFixed(2);
+        }
+    </script>
+</body>
+</html>
