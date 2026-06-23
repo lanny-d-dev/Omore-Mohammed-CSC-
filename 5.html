@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f4f6f9;
+        }
+        .form-container {
+            max-width: 450px;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 95%;
+            padding: 10px;
+            font-size: 1rem;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            outline: none;
+        }
+        .feedback {
+            font-size: 0.85rem;
+            margin-top: 5px;
+            font-weight: 500;
+            color: #666;
+        }
+        /* Status styles applied dynamically */
+        .valid-input { border-color: green; }
+        .invalid-input { border-color: red; }
+        .valid-text { color: green; }
+        .invalid-text { color: red; }
+    </style>
+<body>
+
+    <div class="form-container">
+        <h2>Register Account</h2>
+        
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Alphanumeric, 5-15 characters">
+            <div id="username-feedback" class="feedback">Enter a valid username.</div>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Minimum 8 characters">
+            <div id="password-feedback" class="feedback">Must contain 8+ chars, 1 uppercase, 1 digit, 1 special char.</div>
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Nigerian Phone Number</label>
+            <input type="text" id="phone" placeholder="+234...">
+            <div id="phone-feedback" class="feedback">Format: +234 followed by 10 digits.</div>
+        </div>
+    </div>
+
+    <script>
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const phoneInput = document.getElementById('phone');
+
+        const usernameFeedback = document.getElementById('username-feedback');
+        const passwordFeedback = document.getElementById('password-feedback');
+        const phoneFeedback = document.getElementById('phone-feedback');
+        function updateUI(inputEl, feedbackEl, isValid, successMsg, failMsg) {
+            if (inputEl.value === "") {
+                inputEl.className = "";
+                feedbackEl.className = "feedback";
+                feedbackEl.innerText = failMsg;
+                return;
+            }
+
+            if (isValid) {
+                inputEl.className = "valid-input";
+                feedbackEl.className = "feedback valid-text";
+                feedbackEl.innerText = successMsg;
+            } else {
+                inputEl.className = "invalid-input";
+                feedbackEl.className = "feedback invalid-text";
+                feedbackEl.innerText = failMsg;
+            }
+        }
+
+        const usernameRegex = /^[a-zA-Z0-9]{5,15}$/;
+        usernameInput.addEventListener('input', () => {
+            const isValid = usernameRegex.test(usernameInput.value);
+            updateUI(usernameInput, usernameFeedback, isValid, "✓ Username is valid", "✗ Must be alphanumeric and 5-15 characters.");
+        });
+
+        const passwordRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/;
+        passwordInput.addEventListener('input', () => {
+            const isValid = passwordRegex.test(passwordInput.value);
+            updateUI(passwordInput, passwordFeedback, isValid, "✓ Password meets security requirements", "✗ Needs 8+ characters, 1 uppercase, 1 digit, and 1 special symbol.");
+        });
+
+        const phoneRegex = /^\+234\d{10}$/;
+        phoneInput.addEventListener('input', () => {
+            const isValid = phoneRegex.test(phoneInput.value);
+            updateUI(phoneInput, phoneFeedback, isValid, "✓ Valid Nigerian phone number format", "✗ Must start with +234 followed by exactly 10 digits.");
+        });
+    </script>
+</body>
+</html>
